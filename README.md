@@ -1,56 +1,49 @@
+<img src="src/main/resources/META-INF/pluginIcon.svg" alt="" align="right" width="72">
+
 # Crash2Test
 
-Crash2Test is a local AI-powered IntelliJ IDEA plugin that turns a pasted stack trace into a focused debugging summary and practical regression test ideas.
+**A stack trace tells you where the crash happened. Crash2Test helps you decide what to test.**
 
-It is built for the moment right after a crash, when you want something more useful than raw logs but less noisy than a generic AI chat.
+Paste a Java or Kotlin stack trace into IntelliJ IDEA. Crash2Test highlights the likely cause, links to relevant lines in your project, and suggests a regression test for the input that triggered the crash.
 
-## Why It Helps
+[Download v0.2.0](https://github.com/alexandrbiktimirov/Crash2Test/releases/tag/v0.2.0) · [See an example](#example-a-blank-discount-crashes-an-order-import) · [Try it in IntelliJ](#try-it-in-intellij) · [Build and test](#development)
 
-Instead of manually scanning a long exception and guessing where to start, Crash2Test helps you quickly answer:
+## Example: a blank discount crashes an order import
 
-- What most likely failed
-- Which files are worth opening first
-- What kind of regression test should be added afterward
+A CSV row ends in a comma because its discount field is optional. The importer tries to parse the blank field and throws:
 
-Because it uses Ollama locally, your crash analysis stays on your machine.
+```text
+java.lang.NumberFormatException: For input string: ""
+    at demo.OrderImporter.parseOrder(OrderImporter.java:10)
+    at demo.DemoApplication.main(DemoApplication.java:17)
+```
 
-## How To Use
+| In Crash2Test | What to do next |
+| --- | --- |
+| **Likely cause** | Check why an empty string reaches `Integer.parseInt`. |
+| **Source link** | Open the resolved frame at `OrderImporter.java:10`. |
+| **Regression test idea** | Pass `"A-1042,"` to the parser and assert that the discount is `0`. Run the test before and after the fix. |
 
-1. Open the `Crash2Test` tool window in IntelliJ IDEA.
-2. Paste a Java or Kotlin stack trace or runtime error.
-3. Click `Analyze`.
-4. Review the generated summary, likely root cause, files to inspect, and regression test suggestion.
-5. Open the resolved source frames directly from the result panel when available.
+## Try it in IntelliJ
 
-## What You Get
+1. Start [Ollama](https://ollama.com/) locally and download the [Mistral model](https://ollama.com/library/mistral) with `ollama pull mistral`. Crash2Test uses `http://localhost:11434` by default.
+2. Download the signed ZIP from [GitHub Releases](https://github.com/alexandrbiktimirov/Crash2Test/releases/latest) and [install it from disk](https://www.jetbrains.com/help/idea/managing-plugins.html#install_plugin_from_disk), or run `./gradlew runIde` (Windows PowerShell: `.\gradlew.bat runIde`) to launch a sandbox with the plugin installed. Open the Java or Kotlin project that produced the trace.
+3. Open the **Crash2Test** tool window, paste the trace, and click **Analyze**. Read the summary, open a linked source frame, and use the suggested scenario to write or adapt a test.
 
-- A short structured crash summary
-- A likely root cause explanation
-- Relevant files and stack frames to inspect
-- A suggested regression test scenario or code snippet
+**Analysis runs locally.** Ollama processes the stack trace and relevant source snippets on your machine. If Ollama is unavailable, Crash2Test still parses the trace and shows the frames it can resolve.
 
-## Local Setup
-
-Crash2Test expects a local Ollama instance.
-
-- Default URL: `http://localhost:11434`
-- Recommended model: `mistral`
-
-If Ollama is not running, the plugin still parses the stack trace and shows a useful fallback view.
+Change the local **Ollama URL** and **Model name** under **Settings → Tools → Crash2Test**.
 
 ## Development
 
-Use JDK 21 and the included Gradle wrapper:
+Use JDK 21 and the included Gradle wrapper. The sandbox targets IntelliJ IDEA 2026.1.1.
 
-- `./gradlew check` (Windows: `.\gradlew.bat check`) runs tests and enforces 80% code coverage.
-- `./gradlew runIde` launches an IntelliJ IDEA sandbox with the plugin installed.
-- `./gradlew buildPlugin` creates the plugin archive in `build/distributions`.
+| Command | Result |
+| --- | --- |
+| `./gradlew check` | Runs the test suite and enforces 80% coverage. |
+| `./gradlew runIde` | Opens the IntelliJ IDEA sandbox with Crash2Test installed. |
+| `./gradlew buildPlugin` | Builds a ZIP in `build/distributions` for [installation from disk](https://www.jetbrains.com/help/idea/managing-plugins.html#install_plugin_from_disk). |
 
-Source code is organized by responsibility under `src/main/kotlin/com/crash2test`:
+On Windows PowerShell, use `.\gradlew.bat` in place of `./gradlew`.
 
-- `model` contains crash data and the shared regression-test language definitions.
-- `services` parses traces, resolves project files, builds prompts, and calls Ollama. `OllamaTransport` isolates HTTP requests from response handling.
-- `settings` persists and edits the Ollama configuration.
-- `ui` renders analysis results and manages the tool window. `RegressionTestEditor` owns the syntax-highlighted code viewer and its lifecycle.
-
-Tests mirror these packages under `src/test/kotlin`. To support another regression-test language, update the definitions and extension aliases in `RegressionTestLanguage`.
+[MIT license](LICENSE)
