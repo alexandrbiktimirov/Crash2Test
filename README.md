@@ -26,13 +26,22 @@ java.lang.NumberFormatException: For input string: ""
 
 ## Try it in IntelliJ
 
-1. Start [Ollama](https://ollama.com/) locally and download the [Mistral model](https://ollama.com/library/mistral) with `ollama pull mistral`. Crash2Test uses `http://localhost:11434` by default.
+The signed v0.2.0 build uses Ollama. Run the sandbox from this repository to try the hosted API providers.
+
+1. Choose a provider under **Settings → Tools → Crash2Test**. For local analysis, start [Ollama](https://ollama.com/) and run `ollama pull mistral`.
 2. Download the signed ZIP from [GitHub Releases](https://github.com/alexandrbiktimirov/Crash2Test/releases/latest) and [install it from disk](https://www.jetbrains.com/help/idea/managing-plugins.html#install_plugin_from_disk), or run `./gradlew runIde` (Windows PowerShell: `.\gradlew.bat runIde`) to launch a sandbox with the plugin installed. Open the Java or Kotlin project that produced the trace.
 3. Open the **Crash2Test** tool window, paste the trace, and click **Analyze**. Read the summary, open a linked source frame, and use the suggested scenario to write or adapt a test.
 
-**Analysis runs locally.** Ollama processes the stack trace and relevant source snippets on your machine. If Ollama is unavailable, Crash2Test still parses the trace and shows the frames it can resolve.
+## AI Provider Setup
 
-Change the local **Ollama URL** and **Model name** under **Settings → Tools → Crash2Test**.
+Open **Settings > Tools > Crash2Test** to choose Ollama, OpenAI, Anthropic (Claude), xAI (Grok), Google Gemini, DeepSeek, Groq, OpenRouter, or a custom OpenAI-compatible API. Set the base URL (including the API version), model ID, and API key. Keys are stored in the IDE password store, outside the settings XML. Model IDs are editable so you can use models available to your account. Custom compatible endpoints can omit the API key for local servers such as LM Studio.
+
+Ollama remains the default:
+
+- Default URL: `http://localhost:11434`
+- Recommended model: `mistral`
+
+If Ollama is not running, the plugin still parses the stack trace and shows a useful fallback view.
 
 ## Development
 
