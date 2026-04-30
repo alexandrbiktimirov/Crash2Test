@@ -6,7 +6,9 @@
 
 Paste a Java or Kotlin stack trace into IntelliJ IDEA. Crash2Test highlights the likely cause, links to relevant lines in your project, and suggests a regression test for the input that triggered the crash.
 
-[Download v0.2.0](https://github.com/alexandrbiktimirov/Crash2Test/releases/tag/v0.2.0) · [See an example](#example-a-blank-discount-crashes-an-order-import) · [Try it in IntelliJ](#try-it-in-intellij) · [Build and test](#development)
+**Version [0.3.0](https://github.com/alexandrbiktimirov/Crash2Test/releases/tag/v0.3.0)** · Source commit April 30, 2026 (7 months ago)
+
+[JetBrains Marketplace](https://plugins.jetbrains.com/plugin/31494-crash2test/versions) · [See an example](#example-a-blank-discount-crashes-an-order-import) · [Try it in IntelliJ](#try-it-in-intellij) · [Build and test](#development)
 
 ## Example: a blank discount crashes an order import
 
@@ -26,10 +28,8 @@ java.lang.NumberFormatException: For input string: ""
 
 ## Try it in IntelliJ
 
-The signed v0.2.0 build uses Ollama. Run the sandbox from this repository to try the hosted API providers.
-
-1. Choose a provider under **Settings → Tools → Crash2Test**. For local analysis, start [Ollama](https://ollama.com/) and run `ollama pull mistral`.
-2. Download the signed ZIP from [GitHub Releases](https://github.com/alexandrbiktimirov/Crash2Test/releases/latest) and [install it from disk](https://www.jetbrains.com/help/idea/managing-plugins.html#install_plugin_from_disk), or run `./gradlew runIde` (Windows PowerShell: `.\gradlew.bat runIde`) to launch a sandbox with the plugin installed. Open the Java or Kotlin project that produced the trace.
+1. Check [Marketplace versions](https://plugins.jetbrains.com/plugin/31494-crash2test/versions) for the signed 0.3.0 build. To try it from source, run `./gradlew runIde` (Windows PowerShell: `.\gradlew.bat runIde`) and open your Java or Kotlin project in the sandbox.
+2. Choose a provider under **Settings → Tools → Crash2Test**. For local analysis, start [Ollama](https://ollama.com/) and run `ollama pull mistral`.
 3. Open the **Crash2Test** tool window, paste the trace, and click **Analyze**. Read the summary, open a linked source frame, and use the suggested scenario to write or adapt a test.
 
 ## AI Provider Setup
