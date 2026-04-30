@@ -10,9 +10,14 @@ export function verifyConditions(_config, { env, cwd }) {
     throw new Error(`Missing GitHub Actions secrets: ${missing.join(", ")}. See docs/releasing.md.`);
   }
 
-  const baseline = spawnSync("git", ["merge-base", "--is-ancestor", "refs/tags/v0.1.0", "HEAD"], { cwd, env });
-  if (baseline.error || baseline.status !== 0) {
-    throw new Error("Push the v0.1.0 automation baseline tag and preserve its ancestry when merging. See docs/releasing.md.");
+  // The build-metadata tag identifies the equivalent v0.2.0 commit in the rewritten history.
+  const baselines = ["v0.2.0+april-history", "v0.1.0"];
+  const hasBaseline = baselines.some((tag) => {
+    const result = spawnSync("git", ["merge-base", "--is-ancestor", `refs/tags/${tag}`, "HEAD"], { cwd, env });
+    return result.status === 0;
+  });
+  if (!hasBaseline) {
+    throw new Error(`Release history must include one of these baseline tags: ${baselines.join(", ")}.`);
   }
 }
 

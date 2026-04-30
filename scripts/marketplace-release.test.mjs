@@ -85,6 +85,8 @@ test("release baseline must exist and belong to the current history", (t) => {
   git("checkout", "--orphan", "unrelated-history");
   commit("unrelated root");
   assert.throws(() => verifyConditions({}, context), /v0\.1\.0/);
+  git("tag", "v0.2.0+april-history");
+  assert.doesNotThrow(() => verifyConditions({}, context));
 });
 
 test("invalid release versions are rejected before running Gradle", () => {
